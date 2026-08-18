@@ -1,14 +1,6 @@
-import {
-  fileURLToPath,
-  URL,
-} from "node:url";
-
-import {
-  defineConfig,
-} from "vite";
-
+import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
@@ -19,13 +11,12 @@ export default defineConfig({
 
   resolve: {
     alias: {
-      "@":
-        fileURLToPath(
-          new URL(
-            "./src",
-            import.meta.url
-          )
-        ),
+      "@": fileURLToPath(
+        new URL(
+          "./src",
+          import.meta.url
+        )
+      ),
     },
   },
 
@@ -36,32 +27,26 @@ export default defineConfig({
 
   build: {
     sourcemap: false,
-
     cssCodeSplit: true,
+    assetsInlineLimit: 4096,
+    chunkSizeWarningLimit: 800,
 
-    assetsInlineLimit:
-      4096,
-
-    chunkSizeWarningLimit:
-      800,
-
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          "react-vendor": [
-            "react",
-            "react-dom",
-            "react-router",
-          ],
-
-          "animation-vendor": [
-            "gsap",
-            "@gsap/react",
-            "lenis",
-          ],
-
-          "icons-vendor": [
-            "lucide-react",
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /node_modules[\\/]react(?:-dom|-router)?[\\/]/,
+            },
+            {
+              name: "animation-vendor",
+              test: /node_modules[\\/](?:gsap|@gsap[\\/]react|lenis)[\\/]/,
+            },
+            {
+              name: "icons-vendor",
+              test: /node_modules[\\/]lucide-react[\\/]/,
+            },
           ],
         },
       },
