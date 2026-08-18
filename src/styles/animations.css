@@ -1,0 +1,144 @@
+@keyframes mtts-float {
+  0%,
+  100% {
+    transform:
+      translateY(0);
+  }
+
+  50% {
+    transform:
+      translateY(-8px);
+  }
+}
+
+
+@keyframes mtts-pulse-soft {
+  0%,
+  100% {
+    opacity:
+      0.45;
+  }
+
+  50% {
+    opacity:
+      1;
+  }
+}
+
+
+@keyframes mtts-spin-slow {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+@keyframes mtts-scroll-line {
+  0% {
+    transform:
+      scaleY(0);
+
+    transform-origin:
+      top;
+  }
+
+  45% {
+    transform:
+      scaleY(1);
+
+    transform-origin:
+      top;
+  }
+
+  55% {
+    transform:
+      scaleY(1);
+
+    transform-origin:
+      bottom;
+  }
+
+  100% {
+    transform:
+      scaleY(0);
+
+    transform-origin:
+      bottom;
+  }
+}
+
+
+@keyframes mtts-marquee {
+  from {
+    transform:
+      translateX(0);
+  }
+
+  to {
+    transform:
+      translateX(-50%);
+  }
+}
+
+
+.animate-mtts-float {
+  animation:
+    mtts-float
+    4s
+    ease-in-out
+    infinite;
+}
+
+
+.animate-mtts-pulse {
+  animation:
+    mtts-pulse-soft
+    2.5s
+    ease-in-out
+    infinite;
+}
+
+
+.animate-mtts-spin {
+  animation:
+    mtts-spin-slow
+    20s
+    linear
+    infinite;
+}
+
+
+.animate-mtts-marquee {
+  animation:
+    mtts-marquee
+    28s
+    linear
+    infinite;
+}
+
+
+[data-reveal] {
+  will-change:
+    transform,
+    opacity;
+}
+
+
+@media (
+  prefers-reduced-motion:
+    reduce
+) {
+  .animate-mtts-float,
+  .animate-mtts-pulse,
+  .animate-mtts-spin,
+  .animate-mtts-marquee {
+    animation:
+      none;
+  }
+
+  [data-reveal] {
+    will-change:
+      auto;
+  }
+}

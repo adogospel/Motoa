@@ -1,0 +1,17 @@
+{
+  "name": "MOTOA Transport Transit et Services",
+  "short_name": "MTTS",
+  "description": "Transport, transit et dédouanement au Cameroun et en Afrique Centrale.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#051062",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
