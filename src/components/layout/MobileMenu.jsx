@@ -56,9 +56,35 @@ const MobileMenu = ({
           "[data-mobile-item]"
         );
 
+      if (!panel) return;
+
+      /*
+       * On arrête les éventuelles animations
+       * précédentes pour éviter les conflits
+       * lorsqu'on ouvre/ferme rapidement.
+       */
+      gsap.killTweensOf(root);
+      gsap.killTweensOf(panel);
+      gsap.killTweensOf(items);
+
+      /*
+       * ==========================
+       * OUVERTURE
+       * ==========================
+       */
       if (isOpen) {
         gsap.set(root, {
           visibility: "visible",
+          pointerEvents: "auto",
+        });
+
+        gsap.set(panel, {
+          xPercent: 100,
+        });
+
+        gsap.set(items, {
+          y: 28,
+          autoAlpha: 0,
         });
 
         const timeline =
@@ -71,14 +97,12 @@ const MobileMenu = ({
               autoAlpha: 1,
               duration: 0.25,
               ease: "power2.out",
-            }
+            },
+            0
           )
 
-          .fromTo(
+          .to(
             panel,
-            {
-              xPercent: 100,
-            },
             {
               xPercent: 0,
               duration: 0.7,
@@ -87,12 +111,8 @@ const MobileMenu = ({
             0
           )
 
-          .fromTo(
+          .to(
             items,
-            {
-              y: 28,
-              autoAlpha: 0,
-            },
             {
               y: 0,
               autoAlpha: 1,
@@ -100,29 +120,65 @@ const MobileMenu = ({
               stagger: 0.06,
               ease: "power3.out",
             },
-            0.22
+            0.18
           );
 
-        return;
+        return () => {
+          timeline.kill();
+        };
       }
 
-      gsap.to(panel, {
-        xPercent: 100,
-        duration: 0.45,
-        ease: "power3.inOut",
-      });
+      /*
+       * ==========================
+       * FERMETURE
+       * ==========================
+       */
+      const timeline =
+        gsap.timeline({
+          onComplete: () => {
+            gsap.set(root, {
+              visibility: "hidden",
+              pointerEvents: "none",
+            });
+          },
+        });
 
-      gsap.to(root, {
-        autoAlpha: 0,
-        duration: 0.3,
-        delay: 0.12,
+      timeline
+        .to(
+          panel,
+          {
+            xPercent: 100,
+            duration: 0.45,
+            ease: "power3.inOut",
+          },
+          0
+        )
 
-        onComplete: () => {
-          gsap.set(root, {
-            visibility: "hidden",
-          });
-        },
-      });
+        .to(
+          items,
+          {
+            autoAlpha: 0,
+            y: 18,
+            duration: 0.2,
+            stagger: 0.015,
+            ease: "power2.in",
+          },
+          0
+        )
+
+        .to(
+          root,
+          {
+            autoAlpha: 0,
+            duration: 0.3,
+            ease: "power2.out",
+          },
+          0.12
+        );
+
+      return () => {
+        timeline.kill();
+      };
     },
     {
       scope: rootRef,
@@ -149,6 +205,10 @@ const MobileMenu = ({
         lg:hidden
       "
     >
+      {/* =========================
+          OVERLAY
+      ========================== */}
+
       <button
         type="button"
         aria-label="Fermer le menu"
@@ -156,12 +216,17 @@ const MobileMenu = ({
         className="
           absolute
           inset-0
+          z-0
           h-full
           w-full
           cursor-default
         "
         onClick={onClose}
       />
+
+      {/* =========================
+          PANNEAU
+      ========================== */}
 
       <div
         data-mobile-panel
@@ -170,9 +235,9 @@ const MobileMenu = ({
           bottom-0
           right-0
           top-0
+          z-10
           flex
           w-[min(92vw,460px)]
-          translate-x-full
           flex-col
           overflow-y-auto
           bg-mtts-navy-950
@@ -181,12 +246,18 @@ const MobileMenu = ({
           pt-5
           text-white
           shadow-2xl
+          will-change-transform
           sm:px-8
         "
       >
+        {/* =========================
+            HEADER DU MENU
+        ========================== */}
+
         <div
           className="
             flex
+            shrink-0
             items-center
             justify-between
           "
@@ -205,6 +276,7 @@ const MobileMenu = ({
               flex
               h-11
               w-11
+              shrink-0
               items-center
               justify-center
               rounded-full
@@ -212,7 +284,9 @@ const MobileMenu = ({
               border-white/15
               bg-white/5
               text-white
-              transition-colors
+              transition-all
+              duration-300
+              hover:border-white/25
               hover:bg-white/10
             "
           >
@@ -220,10 +294,15 @@ const MobileMenu = ({
           </button>
         </div>
 
+        {/* =========================
+            CONTENU
+        ========================== */}
+
         <div
           className="
-            mt-16
+            mt-14
             flex
+            min-h-0
             flex-1
             flex-col
           "
@@ -232,12 +311,17 @@ const MobileMenu = ({
             data-mobile-item
             className="
               mtts-eyebrow
-              mb-7
+              mb-6
+              block
               text-mtts-blue-300
             "
           >
             Navigation
           </span>
+
+          {/* =========================
+              NAVIGATION
+          ========================== */}
 
           <nav>
             <ul
@@ -266,29 +350,35 @@ const MobileMenu = ({
                       }) => `
                         group
                         flex
+                        w-full
                         items-center
                         justify-between
+                        gap-4
                         py-5
                         font-display
                         text-xl
                         font-semibold
                         transition-colors
+                        duration-300
+
                         ${
                           isActive
                             ? "text-mtts-blue-300"
-                            : "text-white"
+                            : "text-white hover:text-mtts-blue-300"
                         }
                       `}
                     >
                       <span
                         className="
                           flex
+                          min-w-0
                           items-center
                           gap-4
                         "
                       >
                         <span
                           className="
+                            shrink-0
                             text-[10px]
                             font-bold
                             tracking-widest
@@ -303,12 +393,15 @@ const MobileMenu = ({
                           )}
                         </span>
 
-                        {item.label}
+                        <span>
+                          {item.label}
+                        </span>
                       </span>
 
                       <ArrowUpRight
                         size={18}
                         className="
+                          shrink-0
                           text-white/35
                           transition-transform
                           duration-300
@@ -322,6 +415,10 @@ const MobileMenu = ({
               )}
             </ul>
           </nav>
+
+          {/* =========================
+              CONTACT
+          ========================== */}
 
           <div
             data-mobile-item
@@ -351,17 +448,21 @@ const MobileMenu = ({
                   text-sm
                   text-white/70
                   transition-colors
+                  duration-300
                   hover:text-white
                 "
               >
                 <Phone
                   size={17}
                   className="
+                    shrink-0
                     text-mtts-blue-300
                   "
                 />
 
-                {mainPhone}
+                <span>
+                  {mainPhone}
+                </span>
               </a>
 
               <a
@@ -377,17 +478,25 @@ const MobileMenu = ({
                   text-sm
                   text-white/70
                   transition-colors
+                  duration-300
                   hover:text-white
                 "
               >
                 <Mail
                   size={17}
                   className="
+                    shrink-0
                     text-mtts-blue-300
                   "
                 />
 
-                {siteConfig.email}
+                <span
+                  className="
+                    break-all
+                  "
+                >
+                  {siteConfig.email}
+                </span>
               </a>
             </div>
           </div>
