@@ -1,88 +1,58 @@
-import { useRef } from "react";
+import {
+  useRef,
+} from "react";
+
+import {
+  BadgeCheck,
+  Globe2,
+  Handshake,
+  Route,
+} from "lucide-react";
 
 import Container from "@/components/common/Container";
 import SectionHeading from "@/components/common/SectionHeading";
 
-import { logisticsProcess } from "@/data/process";
+import useGsapReveal from "@/hooks/useGsapReveal";
 
-import {
-  gsap,
-  useGSAP,
-} from "@/lib/gsap";
 
-const ProcessSection = () => {
-  const sectionRef = useRef(null);
+const reasons = [
+  {
+    id: "01",
+    icon: BadgeCheck,
+    title: "Expertise douanière",
+    description:
+      "Une maîtrise approfondie des procédures douanières et réglementaires pour sécuriser vos opérations et accélérer le traitement de vos marchandises.",
+  },
+  {
+    id: "02",
+    icon: Route,
+    title: "Maîtrise des corridors",
+    description:
+      "Une connaissance opérationnelle des principaux corridors logistiques d’Afrique centrale pour assurer fluidité, rapidité et fiabilité à chaque étape.",
+  },
+  {
+    id: "03",
+    icon: Globe2,
+    title: "Couverture régionale",
+    description:
+      "Un réseau stratégique permettant d’accompagner efficacement vos flux au Cameroun et dans plusieurs pays de la sous-région.",
+  },
+  {
+    id: "04",
+    icon: Handshake,
+    title: "Accompagnement complet",
+    description:
+      "Un interlocuteur dédié et un suivi personnalisé de vos opérations, de la prise en charge initiale jusqu’à la livraison finale.",
+  },
+];
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
 
-      mm.add(
-        "(prefers-reduced-motion: no-preference)",
-        () => {
-          gsap.fromTo(
-            "[data-process-heading]",
-            {
-              y: 40,
-              autoAlpha: 0,
-            },
-            {
-              y: 0,
-              autoAlpha: 1,
-              duration: 0.85,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 78%",
-              },
-            }
-          );
+const WhyChooseUs = () => {
+  const sectionRef =
+    useRef(null);
 
-          gsap.fromTo(
-            "[data-process-line]",
-            {
-              scaleX: 0,
-            },
-            {
-              scaleX: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger:
-                  "[data-process-list]",
-                start: "top 76%",
-                end: "bottom 70%",
-                scrub: 0.8,
-              },
-            }
-          );
-
-          gsap.fromTo(
-            "[data-process-item]",
-            {
-              y: 35,
-              autoAlpha: 0,
-            },
-            {
-              y: 0,
-              autoAlpha: 1,
-              duration: 0.7,
-              stagger: 0.12,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger:
-                  "[data-process-list]",
-                start: "top 75%",
-              },
-            }
-          );
-        }
-      );
-
-      return () => mm.revert();
-    },
-    {
-      scope: sectionRef,
-    }
+  useGsapReveal(
+    sectionRef
   );
 
   return (
@@ -90,126 +60,204 @@ const ProcessSection = () => {
       ref={sectionRef}
       className="
         mtts-section
+        relative
         overflow-hidden
-        bg-mtts-ice-50
+        bg-white
       "
     >
-      <Container>
+      {/* Background decoration */}
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          -right-40
+          top-1/2
+          h-[520px]
+          w-[520px]
+          -translate-y-1/2
+          rounded-full
+          bg-mtts-blue-500/[0.04]
+          blur-3xl
+        "
+      />
+
+      <div
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          -left-40
+          bottom-0
+          h-[400px]
+          w-[400px]
+          rounded-full
+          bg-mtts-navy-950/[0.035]
+          blur-3xl
+        "
+      />
+
+      <Container
+        className="
+          relative
+          z-10
+        "
+      >
         <div
-          data-process-heading
-          className="max-w-4xl"
+          data-reveal
+          className="
+            max-w-3xl
+          "
         >
           <SectionHeading
-            eyebrow="Notre processus"
-            title="Une opération claire, de la demande jusqu'à la livraison."
-            description="Chaque opération est organisée autour d'étapes simples pour assurer la prise en charge et le suivi de votre marchandise."
+            eyebrow="Pourquoi MTTS ?"
+            title="L’expertise logistique au service de votre performance"
+            description="MTTS associe expertise métier, maîtrise du terrain et accompagnement personnalisé pour simplifier et sécuriser vos opérations de transport et de transit."
           />
         </div>
 
         <div
-          data-process-list
           className="
-            relative
-            mt-16
+            mt-12
             grid
             gap-4
-            md:grid-cols-5
-            md:gap-0
+            sm:grid-cols-2
+            lg:mt-16
+            lg:grid-cols-4
           "
         >
-          <div
-            className="
-              absolute
-              left-[10%]
-              right-[10%]
-              top-[31px]
-              hidden
-              h-px
-              bg-mtts-navy-950/10
-              md:block
-            "
-          />
+          {reasons.map(
+            (
+              reason
+            ) => {
+              const Icon =
+                reason.icon;
 
-          <div
-            data-process-line
-            className="
-              absolute
-              left-[10%]
-              right-[10%]
-              top-[31px]
-              hidden
-              h-[2px]
-              origin-left
-              bg-gradient-to-r
-              from-mtts-navy-950
-              to-mtts-blue-500
-              md:block
-            "
-          />
-
-          {logisticsProcess.map(
-            (step) => (
-              <article
-                data-process-item
-                key={step.id}
-                className="
-                  relative
-                  z-10
-                  rounded-[24px]
-                  border
-                  border-mtts-navy-950/[0.07]
-                  bg-white
-                  p-6
-                  md:border-0
-                  md:bg-transparent
-                  md:px-4
-                  md:py-0
-                "
-              >
-                <div
+              return (
+                <article
+                  key={
+                    reason.id
+                  }
+                  data-reveal
                   className="
-                    flex
-                    h-16
-                    w-16
-                    items-center
-                    justify-center
-                    rounded-full
-                    border-[6px]
-                    border-mtts-ice-50
-                    bg-mtts-navy-950
-                    font-display
-                    text-xs
-                    font-bold
-                    text-white
-                    shadow-soft
+                    group
+                    relative
+                    overflow-hidden
+                    rounded-[24px]
+                    border
+                    border-mtts-navy-950/[0.07]
+                    bg-white
+                    p-6
+                    shadow-[0_12px_40px_rgba(5,16,98,0.05)]
+                    transition-all
+                    duration-500
+                    hover:-translate-y-1
+                    hover:border-mtts-blue-500/20
+                    hover:shadow-[0_22px_55px_rgba(5,16,98,0.10)]
+                    sm:p-7
                   "
                 >
-                  {step.number}
-                </div>
+                  {/* Number */}
+                  <span
+                    className="
+                      absolute
+                      right-5
+                      top-5
+                      font-display
+                      text-[11px]
+                      font-bold
+                      tracking-[0.16em]
+                      text-mtts-slate-300
+                      transition-colors
+                      duration-300
+                      group-hover:text-mtts-blue-500
+                    "
+                  >
+                    {
+                      reason.id
+                    }
+                  </span>
 
-                <h3
-                  className="
-                    mt-6
-                    text-lg
-                    font-semibold
-                    text-mtts-navy-950
-                  "
-                >
-                  {step.title}
-                </h3>
+                  {/* Icon */}
+                  <div
+                    className="
+                      flex
+                      h-12
+                      w-12
+                      items-center
+                      justify-center
+                      rounded-2xl
+                      bg-mtts-ice-100
+                      text-mtts-blue-600
+                      transition-all
+                      duration-500
+                      group-hover:bg-mtts-navy-950
+                      group-hover:text-white
+                    "
+                  >
+                    <Icon
+                      size={22}
+                      strokeWidth={
+                        1.8
+                      }
+                    />
+                  </div>
 
-                <p
-                  className="
-                    mt-3
-                    text-sm
-                    leading-7
-                    text-mtts-slate-600
-                  "
-                >
-                  {step.description}
-                </p>
-              </article>
-            )
+                  {/* Content */}
+                  <div
+                    className="
+                      mt-8
+                    "
+                  >
+                    <h3
+                      className="
+                        font-display
+                        text-lg
+                        font-bold
+                        leading-tight
+                        text-mtts-navy-950
+                      "
+                    >
+                      {
+                        reason.title
+                      }
+                    </h3>
+
+                    <p
+                      className="
+                        mt-4
+                        text-sm
+                        leading-7
+                        text-mtts-slate-600
+                      "
+                    >
+                      {
+                        reason.description
+                      }
+                    </p>
+                  </div>
+
+                  {/* Bottom accent */}
+                  <div
+                    aria-hidden="true"
+                    className="
+                      absolute
+                      bottom-0
+                      left-0
+                      h-[3px]
+                      w-0
+                      bg-gradient-to-r
+                      from-mtts-navy-950
+                      via-mtts-blue-600
+                      to-mtts-blue-400
+                      transition-all
+                      duration-500
+                      group-hover:w-full
+                    "
+                  />
+                </article>
+              );
+            }
           )}
         </div>
       </Container>
@@ -217,4 +265,5 @@ const ProcessSection = () => {
   );
 };
 
-export default ProcessSection;
+
+export default WhyChooseUs;
