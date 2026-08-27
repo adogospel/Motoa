@@ -1,12 +1,20 @@
 import {
+  useCallback,
+  useEffect,
   useRef,
+  useState,
 } from "react";
 
 import {
   ArrowDown,
+  Award,
   BadgeCheck,
-  MapPin,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
+
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 
 import Container from "@/components/common/Container";
 import Button from "@/components/common/Button";
@@ -19,6 +27,33 @@ import {
   gsap,
   useGSAP,
 } from "@/lib/gsap";
+
+
+const distinctions = [
+  {
+    id: 1,
+    image:
+      "/images/home/distinction-douanes-2026.webp",
+    alt:
+      "Distinction décernée à Motoa Transport Transit et Services lors de la Soirée des Partenaires de la Douane 2026",
+    eyebrow:
+      "Douanes camerounaises • 2026",
+    title:
+      "2e Prix de la plus grande contribution",
+  },
+  {
+    id: 2,
+    image:
+      "/images/home/distinction-matrix.webp",
+    alt:
+      "Parchemin de reconnaissance décerné à MOTOA SARL par Matrix Télécoms",
+    eyebrow:
+      "Matrix Télécoms",
+    title:
+      "Parchemin de reconnaissance",
+  },
+];
+
 
 const Hero = () => {
   const sectionRef =
@@ -96,6 +131,20 @@ const Hero = () => {
             )
 
             .fromTo(
+              "[data-hero-carousel]",
+              {
+                x: 42,
+                autoAlpha: 0,
+              },
+              {
+                x: 0,
+                autoAlpha: 1,
+                duration: 0.9,
+              },
+              0.72
+            )
+
+            .fromTo(
               "[data-hero-actions]",
               {
                 y: 22,
@@ -107,21 +156,6 @@ const Hero = () => {
                 duration: 0.7,
               },
               0.85
-            )
-
-            .fromTo(
-              "[data-hero-meta]",
-              {
-                y: 18,
-                autoAlpha: 0,
-              },
-              {
-                y: 0,
-                autoAlpha: 1,
-                duration: 0.65,
-                stagger: 0.08,
-              },
-              0.95
             );
 
           gsap.to(
@@ -182,11 +216,12 @@ const Hero = () => {
               "[data-hero-line]",
               "[data-hero-description]",
               "[data-hero-actions]",
-              "[data-hero-meta]",
+              "[data-hero-carousel]",
               "[data-hero-content]",
             ],
             {
               autoAlpha: 1,
+              x: 0,
               y: 0,
               yPercent: 0,
               scale: 1,
@@ -227,6 +262,10 @@ const Hero = () => {
         lg:pb-8
       "
     >
+      {/* ===========================
+          BACKGROUND
+      =========================== */}
+
       <div
         data-hero-bg
         className="
@@ -251,6 +290,8 @@ const Hero = () => {
         />
       </div>
 
+      {/* Overlay principal */}
+
       <div
         className="
           absolute
@@ -263,6 +304,8 @@ const Hero = () => {
         "
       />
 
+      {/* Overlay vertical */}
+
       <div
         className="
           absolute
@@ -274,6 +317,8 @@ const Hero = () => {
           to-[#02062f]/40
         "
       />
+
+      {/* Halo */}
 
       <div
         className="
@@ -290,6 +335,10 @@ const Hero = () => {
         "
       />
 
+      {/* ===========================
+          CONTENT
+      =========================== */}
+
       <Container
         data-hero-content
         className="
@@ -301,14 +350,23 @@ const Hero = () => {
         <div
           className="
             grid
-            items-end
-            gap-10
-            lg:grid-cols-[minmax(0,1fr)_310px]
-            lg:gap-14
-            xl:grid-cols-[minmax(0,1fr)_340px]
-            xl:gap-20
+            items-center
+            gap-12
+
+            lg:grid-cols-[minmax(0,1fr)_360px]
+            lg:gap-10
+
+            xl:grid-cols-[minmax(0,1fr)_430px]
+            xl:gap-16
+
+            2xl:grid-cols-[minmax(0,1fr)_460px]
+            2xl:gap-20
           "
         >
+          {/* ===========================
+              LEFT
+          =========================== */}
+
           <div
             className="
               max-w-5xl
@@ -334,6 +392,7 @@ const Hero = () => {
                 tracking-[0.14em]
                 text-white
                 backdrop-blur-md
+
                 sm:gap-3
                 sm:px-4
                 sm:text-[11px]
@@ -350,6 +409,10 @@ const Hero = () => {
               Commissionnaire en
               Douane Agréé
             </div>
+
+            {/* ===========================
+                TITLE
+            =========================== */}
 
             <h1
               className="
@@ -417,6 +480,10 @@ const Hero = () => {
               </span>
             </h1>
 
+            {/* ===========================
+                DESCRIPTION
+            =========================== */}
+
             <p
               data-hero-description
               className="
@@ -425,7 +492,9 @@ const Hero = () => {
                 text-[14px]
                 leading-7
                 text-white/75
+
                 sm:text-[15px]
+
                 md:mt-8
                 md:text-lg
                 md:leading-8
@@ -436,6 +505,10 @@ const Hero = () => {
               }
             </p>
 
+            {/* ===========================
+                ACTIONS
+            =========================== */}
+
             <div
               data-hero-actions
               className="
@@ -443,8 +516,10 @@ const Hero = () => {
                 flex
                 flex-col
                 gap-3
+
                 sm:flex-row
                 sm:flex-wrap
+
                 md:mt-10
               "
             >
@@ -473,62 +548,16 @@ const Hero = () => {
             </div>
           </div>
 
-          <div
-            className="
-              hidden
-              border-l
-              border-white/15
-              pl-7
-              lg:block
-            "
-          >
-            <HeroMeta
-              label="Hubs principaux"
-              value="Douala & Kribi"
-              icon
-            />
+          {/* ===========================
+              DISTINCTIONS CAROUSEL
+          =========================== */}
 
-            <HeroMeta
-              label="Couverture"
-              value="Cameroun & Zone CEMAC"
-            />
-
-            <div
-              data-hero-meta
-              className="
-                mt-7
-                border-t
-                border-white/10
-                pt-7
-              "
-            >
-              <p
-                className="
-                  text-[10px]
-                  font-extrabold
-                  uppercase
-                  tracking-[0.15em]
-                  text-white/45
-                "
-              >
-                Expertise
-              </p>
-
-              <p
-                className="
-                  mt-2
-                  text-sm
-                  leading-6
-                  text-white/70
-                "
-              >
-                Douane, transit et
-                transport de
-                marchandises.
-              </p>
-            </div>
-          </div>
+          <DistinctionsCarousel />
         </div>
+
+        {/* ===========================
+            BOTTOM BAR
+        =========================== */}
 
         <div
           className="
@@ -539,7 +568,9 @@ const Hero = () => {
             border-t
             border-white/10
             pt-5
+
             sm:mt-12
+
             lg:mt-14
           "
         >
@@ -555,15 +586,33 @@ const Hero = () => {
               uppercase
               tracking-[0.14em]
               text-white/45
+
               sm:text-[10px]
             "
           >
-            <span>Douala</span>
-            <span>Kribi</span>
-            <span>Tchad</span>
-            <span>RCA</span>
-            <span>Gabon</span>
-            <span>CEMAC</span>
+            <span>
+              Douala
+            </span>
+
+            <span>
+              Kribi
+            </span>
+
+            <span>
+              Tchad
+            </span>
+
+            <span>
+              RCA
+            </span>
+
+            <span>
+              Gabon
+            </span>
+
+            <span>
+              CEMAC
+            </span>
           </div>
 
           <a
@@ -582,9 +631,11 @@ const Hero = () => {
               text-white/70
               transition-all
               duration-300
+
               hover:-translate-y-1
               hover:border-white/40
               hover:text-white
+
               sm:flex
             "
           >
@@ -598,70 +649,647 @@ const Hero = () => {
   );
 };
 
-const HeroMeta = ({
-  label,
-  value,
-  icon = false,
-}) => {
+
+/* =========================================================
+   DISTINCTIONS CAROUSEL
+========================================================= */
+
+const DistinctionsCarousel = () => {
+  const [
+    selectedIndex,
+    setSelectedIndex,
+  ] = useState(0);
+
+  /*
+   * playOnInit est volontairement désactivé.
+   * On démarre l'autoplay ensuite afin de
+   * respecter prefers-reduced-motion.
+   */
+  const [
+    autoplayPlugin,
+  ] = useState(() =>
+    Autoplay({
+      delay: 5200,
+      playOnInit: false,
+      stopOnInteraction: false,
+      stopOnMouseEnter: true,
+      stopOnFocusIn: true,
+    })
+  );
+
+  const [
+    emblaRef,
+    emblaApi,
+  ] = useEmblaCarousel(
+    {
+      loop: true,
+      align: "start",
+      skipSnaps: false,
+      dragFree: false,
+    },
+    [
+      autoplayPlugin,
+    ]
+  );
+
+  /*
+   * ===========================
+   * SELECTED SLIDE
+   * ===========================
+   */
+
+  const onSelect =
+    useCallback(() => {
+      if (!emblaApi) {
+        return;
+      }
+
+      setSelectedIndex(
+        emblaApi.selectedScrollSnap()
+      );
+    }, [
+      emblaApi,
+    ]);
+
+  useEffect(() => {
+    if (!emblaApi) {
+      return;
+    }
+
+    onSelect();
+
+    emblaApi.on(
+      "select",
+      onSelect
+    );
+
+    emblaApi.on(
+      "reInit",
+      onSelect
+    );
+
+    const motionQuery =
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      );
+
+    const syncAutoplay =
+      () => {
+        const autoplay =
+          emblaApi.plugins()
+            .autoplay;
+
+        if (!autoplay) {
+          return;
+        }
+
+        if (
+          motionQuery.matches
+        ) {
+          autoplay.stop();
+
+          return;
+        }
+
+        autoplay.play();
+      };
+
+    syncAutoplay();
+
+    motionQuery.addEventListener?.(
+      "change",
+      syncAutoplay
+    );
+
+    return () => {
+      emblaApi.off(
+        "select",
+        onSelect
+      );
+
+      emblaApi.off(
+        "reInit",
+        onSelect
+      );
+
+      motionQuery.removeEventListener?.(
+        "change",
+        syncAutoplay
+      );
+
+      emblaApi.plugins()
+        .autoplay
+        ?.stop();
+    };
+  }, [
+    emblaApi,
+    onSelect,
+  ]);
+
+  /*
+   * ===========================
+   * CONTROLS
+   * ===========================
+   */
+
+  const restartAutoplay =
+    useCallback(() => {
+      emblaApi
+        ?.plugins()
+        .autoplay
+        ?.reset();
+    }, [
+      emblaApi,
+    ]);
+
+  const scrollPrev =
+    useCallback(() => {
+      if (!emblaApi) {
+        return;
+      }
+
+      emblaApi.scrollPrev();
+
+      restartAutoplay();
+    }, [
+      emblaApi,
+      restartAutoplay,
+    ]);
+
+  const scrollNext =
+    useCallback(() => {
+      if (!emblaApi) {
+        return;
+      }
+
+      emblaApi.scrollNext();
+
+      restartAutoplay();
+    }, [
+      emblaApi,
+      restartAutoplay,
+    ]);
+
+  const scrollTo =
+    useCallback(
+      (index) => {
+        if (!emblaApi) {
+          return;
+        }
+
+        emblaApi.scrollTo(
+          index
+        );
+
+        restartAutoplay();
+      },
+      [
+        emblaApi,
+        restartAutoplay,
+      ]
+    );
+
   return (
     <div
-      data-hero-meta
+      data-hero-carousel
       className="
-        mt-7
-        border-t
-        border-white/10
-        pt-7
-        first:mt-0
-        first:border-t-0
-        first:pt-0
+        mx-auto
+        w-full
+        max-w-[620px]
+
+        lg:mx-0
+        lg:max-w-none
       "
     >
+      {/* ===========================
+          CAROUSEL HEADER
+      =========================== */}
+
       <div
         className="
+          mb-4
           flex
-          items-start
-          gap-3
+          items-end
+          justify-between
+          gap-4
         "
       >
-        {icon && (
-          <MapPin
-            size={18}
+        <div>
+          <div
             className="
-              mt-0.5
-              shrink-0
+              flex
+              items-center
+              gap-2
               text-mtts-blue-300
             "
-          />
-        )}
-
-        <div>
-          <p
-            className="
-              text-[10px]
-              font-extrabold
-              uppercase
-              tracking-[0.15em]
-              text-white/45
-            "
           >
-            {label}
-          </p>
+            <Award
+              size={16}
+              strokeWidth={1.8}
+            />
+
+            <span
+              className="
+                text-[9px]
+                font-extrabold
+                uppercase
+                tracking-[0.2em]
+
+                sm:text-[10px]
+              "
+            >
+              Distinctions
+            </span>
+          </div>
 
           <p
             className="
               mt-2
+              max-w-[250px]
               font-display
               text-lg
               font-semibold
+              leading-tight
               text-white
+
+              xl:text-xl
             "
           >
-            {value}
+            Reconnaissance &
+            excellence
           </p>
         </div>
+
+        {/* Navigation */}
+
+        <div
+          className="
+            flex
+            items-center
+            gap-2
+          "
+        >
+          <button
+            type="button"
+            onClick={
+              scrollPrev
+            }
+            aria-label="Distinction précédente"
+            className="
+              flex
+              h-10
+              w-10
+              items-center
+              justify-center
+              rounded-full
+              border
+              border-white/15
+              bg-white/[0.07]
+              text-white
+              backdrop-blur-xl
+              transition-all
+              duration-300
+
+              hover:border-white/30
+              hover:bg-white/15
+            "
+          >
+            <ChevronLeft
+              size={18}
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={
+              scrollNext
+            }
+            aria-label="Distinction suivante"
+            className="
+              flex
+              h-10
+              w-10
+              items-center
+              justify-center
+              rounded-full
+              border
+              border-white/15
+              bg-white/[0.07]
+              text-white
+              backdrop-blur-xl
+              transition-all
+              duration-300
+
+              hover:border-white/30
+              hover:bg-white/15
+            "
+          >
+            <ChevronRight
+              size={18}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* ===========================
+          PREMIUM GLASS FRAME
+      =========================== */}
+
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Distinctions et reconnaissances de MOTOA"
+        className="
+          relative
+          rounded-[30px]
+          border
+          border-white/15
+          bg-white/[0.08]
+          p-2
+          shadow-[0_24px_80px_rgba(0,0,0,0.28)]
+          backdrop-blur-xl
+
+          sm:p-2.5
+        "
+      >
+        {/* subtle glow */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            -inset-px
+            -z-10
+            rounded-[30px]
+            bg-gradient-to-br
+            from-white/15
+            via-transparent
+            to-mtts-blue-500/20
+            opacity-70
+          "
+        />
+
+        {/* ===========================
+            EMBLA VIEWPORT
+        =========================== */}
+
+        <div
+          ref={emblaRef}
+          className="
+            cursor-grab
+            overflow-hidden
+            rounded-[23px]
+            active:cursor-grabbing
+          "
+        >
+          <div
+            className="
+              flex
+              touch-pan-y
+            "
+          >
+            {distinctions.map(
+              (
+                distinction,
+                index
+              ) => (
+                <article
+                  key={
+                    distinction.id
+                  }
+                  className="
+                    min-w-0
+                    flex-[0_0_100%]
+                    select-none
+                  "
+                  aria-label={`Distinction ${
+                    index + 1
+                  } sur ${
+                    distinctions.length
+                  }`}
+                >
+                  <div
+                    className="
+                      overflow-hidden
+                      rounded-[22px]
+                      bg-white
+                    "
+                  >
+                    {/* ===========================
+                        DOCUMENT
+                    =========================== */}
+
+                    <div
+                      className="
+                        relative
+                        aspect-[2048/1447]
+                        overflow-hidden
+                        bg-white
+                      "
+                    >
+                      <img
+                        src={
+                          distinction.image
+                        }
+                        alt={
+                          distinction.alt
+                        }
+                        loading={
+                          index ===
+                          0
+                            ? "eager"
+                            : "lazy"
+                        }
+                        decoding="async"
+                        className="
+                          h-full
+                          w-full
+                          object-cover
+                        "
+                      />
+
+                      {/* Very subtle document shine */}
+
+                      <div
+                        aria-hidden="true"
+                        className="
+                          pointer-events-none
+                          absolute
+                          inset-0
+                          bg-gradient-to-tr
+                          from-transparent
+                          via-white/[0.03]
+                          to-white/[0.12]
+                        "
+                      />
+                    </div>
+
+                    {/* ===========================
+                        DOCUMENT INFO
+                    =========================== */}
+
+                    <div
+                      className="
+                        border-t
+                        border-mtts-navy-950/[0.06]
+                        bg-white
+                        px-4
+                        py-4
+
+                        sm:px-5
+                      "
+                    >
+                      <p
+                        className="
+                          text-[8px]
+                          font-extrabold
+                          uppercase
+                          tracking-[0.16em]
+                          text-mtts-blue-600
+
+                          sm:text-[9px]
+                        "
+                      >
+                        {
+                          distinction.eyebrow
+                        }
+                      </p>
+
+                      <p
+                        className="
+                          mt-1.5
+                          font-display
+                          text-[14px]
+                          font-bold
+                          leading-5
+                          text-mtts-navy-950
+
+                          sm:text-[15px]
+                        "
+                      >
+                        {
+                          distinction.title
+                        }
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ===========================
+          PAGINATION
+      =========================== */}
+
+      <div
+        className="
+          mt-4
+          flex
+          items-center
+          justify-between
+          gap-4
+        "
+      >
+        <div
+          className="
+            flex
+            items-center
+            gap-2
+          "
+        >
+          {distinctions.map(
+            (
+              distinction,
+              index
+            ) => {
+              const active =
+                index ===
+                selectedIndex;
+
+              return (
+                <button
+                  key={
+                    distinction.id
+                  }
+                  type="button"
+                  onClick={() =>
+                    scrollTo(
+                      index
+                    )
+                  }
+                  aria-label={`Voir la distinction ${
+                    index + 1
+                  }`}
+                  aria-current={
+                    active
+                      ? "true"
+                      : undefined
+                  }
+                  className={`
+                    h-1.5
+                    rounded-full
+                    transition-all
+                    duration-500
+
+                    ${
+                      active
+                        ? `
+                            w-8
+                            bg-mtts-blue-300
+                          `
+                        : `
+                            w-2.5
+                            bg-white/25
+                            hover:bg-white/45
+                          `
+                    }
+                  `}
+                />
+              );
+            }
+          )}
+        </div>
+
+        <span
+          className="
+            font-display
+            text-[10px]
+            font-bold
+            tracking-[0.16em]
+            text-white/45
+          "
+        >
+          {String(
+            selectedIndex + 1
+          ).padStart(
+            2,
+            "0"
+          )}
+
+          <span
+            className="
+              mx-1.5
+              text-white/20
+            "
+          >
+            /
+          </span>
+
+          {String(
+            distinctions.length
+          ).padStart(
+            2,
+            "0"
+          )}
+        </span>
       </div>
     </div>
   );
 };
+
 
 export default Hero;
